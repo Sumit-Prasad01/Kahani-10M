@@ -61,3 +61,37 @@ class ModelConfig:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+@dataclass
+class DataConfig:
+    repo_id: str
+    train_filename: str
+    valid_filename: str
+    raw_dir: str
+    interim_dir: str
+    processed_dir: str
+    manifest_path: str
+    train_max_bytes: int
+    val_max_bytes: int
+    test_max_bytes: int
+    download_margin_bytes: int
+    story_separator: str
+    seed: int
+    unicode_norm: str = "NFC"
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+@dataclass
+class TokenizerConfig:
+    vocab_size: int
+    min_frequency: int
+    special_tokens: list[str]
+    output_dir: str
+    train_text_path: str
+    val_text_path: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)

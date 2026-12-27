@@ -1,0 +1,31 @@
+tracking_uri: "sqlite:///mlflow.db"
+manifest_path: data/manifest.json
+train_text_path: data/interim/train.txt
+story_separator: "<|endoftext|>"
+split_paths:
+  val: data/processed/val.bin
+  test: data/processed/test.bin
+byte_split_paths:
+  val: data/processed_byte/val.bin
+  test: data/processed_byte/test.bin
+eval_batch_size: 16
+max_eval_batches: 50
+use_bf16: true
+seeds:
+  - 101
+  - 202
+  - 303
+sampling:
+  max_new_tokens: 128
+  temperature: 0.8
+  top_k: 40
+  top_p: 0.95
+copy_ngram_n: 8
+copy_max_train_stories: 10000
+prompts:
+  - "Once upon a time, there was a little"
+  - "One sunny morning, Lily and her dog"
+  - "Tom found a shiny red ball in the"
+  - "The tiny bird wanted to fly over the"
+  - "At bedtime, Mom told a quiet story about"
+  - "Sam and Mia shared a big blue"

@@ -1,0 +1,10 @@
+vocab_size: 4096
+min_frequency: 2
+special_tokens:
+  - "<|pad|>"
+  - "<|endoftext|>"
+  - "<|user|>"
+  - "<|assistant|>"
+output_dir: artifacts/tokenizer
+train_text_path: data/interim/train.txt
+val_text_path: data/interim/val.txt

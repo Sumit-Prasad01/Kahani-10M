@@ -5,7 +5,7 @@ from typing import Any
 
 import yaml
 
-from .schema import ModelConfig
+from .schema import DataConfig, ModelConfig, TokenizerConfig
 
 
 def load_yaml(path: str | Path) -> dict[str, Any]:
@@ -20,3 +20,13 @@ def load_model_config(path: str | Path) -> ModelConfig:
     data = load_yaml(path)
     section = data.get("model", data)
     return ModelConfig(**section)
+
+
+def load_data_config(path: str | Path) -> DataConfig:
+    data = load_yaml(path)
+    return DataConfig(**data)
+
+
+def load_tokenizer_config(path: str | Path) -> TokenizerConfig:
+    data = load_yaml(path)
+    return TokenizerConfig(**data)

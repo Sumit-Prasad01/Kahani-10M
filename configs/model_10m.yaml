@@ -1,0 +1,17 @@
+vocab_size: 4096
+d_model: 320
+n_layers: 8
+n_heads: 5
+n_kv_heads: 5
+d_ff: 704
+context_len: 512
+dropout: 0.0
+norm: rmsnorm
+norm_eps: 1.0e-8
+pos: rope
+rope_base: 10000.0
+mlp: swiglu
+tie_embeddings: true
+bias: false
+sliding_window: null
+attention_sink: 0

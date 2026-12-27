@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Any, Literal
+
+NormType = Literal["rmsnorm", "layernorm"]
+PosType = Literal["rope", "learned", "sinusoidal"]
+MLPType = Literal["swiglu", "gelu", "moe", "hybrid"]
+
+
+@dataclass
+class ModelConfig:
+    vocab_size: int
+    d_model: int
+    n_layers: int
+    n_heads: int
+    d_ff: int
+    context_len: int
+    dropout: float = 0.0
+    n_kv_heads: int | None = None
+    norm: NormType = "rmsnorm"
+    norm_eps: float = 1e-8
+    pos: PosType = "rope"
+    rope_base: float = 10000.0
+    mlp: MLPType = "swiglu"
+    tie_embeddings: bool = True
+    bias: bool = False
+    sliding_window: int | None = None
+    attention_sink: int = 0
+    moe_n_experts: int = 4
+    moe_top_k: int = 1
+    moe_aux_coef: float = 0.01
+    hybrid_alpha: float = 0.5
+
+    def __post_init__(self) -> None:
+        if self.n_kv_heads is None:
+            self.n_kv_heads = self.n_heads
+        self.validate()
+
+    def validate(self) -> None:
+        if self.d_model % self.n_heads != 0:
+            raise ValueError("d_model must be divisible by n_heads")
+        if self.n_heads % self.n_kv_heads != 0:
+            raise ValueError("n_heads must be divisible by n_kv_heads")
+        head_dim = self.d_model // self.n_heads
+        if self.pos == "rope" and head_dim % 2 != 0:
+            raise ValueError("head_dim must be even when pos='rope'")
+        if self.norm not in ("rmsnorm", "layernorm"):
+            raise ValueError(f"Unsupported norm: {self.norm}")
+        if self.pos not in ("rope", "learned", "sinusoidal"):
+            raise ValueError(f"Unsupported pos: {self.pos}")
+        if self.mlp not in ("swiglu", "gelu", "moe", "hybrid"):
+            raise ValueError(f"Unsupported mlp: {self.mlp}")
+        if self.sliding_window is not None and self.sliding_window <= 0:
+            raise ValueError("sliding_window must be positive or None")
+        if self.attention_sink < 0:
+            raise ValueError("attention_sink must be >= 0")
+        if self.mlp in ("moe", "hybrid"):
+            if not (1 <= self.moe_top_k <= self.moe_n_experts):
+                raise ValueError("moe_top_k must be in [1, moe_n_experts]")
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)

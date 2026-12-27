@@ -137,3 +137,25 @@ cython_debug/
 
 # VS Code settings
 .vscode/
+.agents/*
+AGENTS.md
+PLAN_PROMPT.md
+SETUP.md
+
+# Project data, checkpoints, tracking, and generated artifacts (never commit)
+data/
+runs/
+artifacts/
+checkpoints/
+logs/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+mlartifacts/
+mlruns/
+*.pt
+*.pth
+*.bin
+reports/*.png
+docs/*
+llm_from_scratch/*

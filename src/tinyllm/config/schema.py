@@ -95,3 +95,43 @@ class TokenizerConfig:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+@dataclass
+class TrainConfig:
+    run_name: str
+    model_config_path: str | None
+    train_bin: str
+    val_bin: str
+    manifest_path: str
+    tokenizer_type: Literal["bpe", "byte"]
+    tokenizer_dir: str | None
+    out_dir: str
+    tracking_uri: str
+    seed: int
+    precision: Literal["bf16", "fp16", "fp32"]
+    tf32: bool
+    fused_adamw: bool
+    gradient_checkpointing: bool
+    micro_batch: int
+    grad_accum: int
+    epochs: int
+    max_steps: int | None
+    lr: float
+    warmup_frac: float
+    min_lr_ratio: float
+    weight_decay: float
+    beta1: float
+    beta2: float
+    eps: float
+    grad_clip: float
+    num_workers: int
+    log_every: int
+    eval_every: int
+    eval_batches: int
+    save_every: int
+    early_stop_patience: int
+    log_best_checkpoint: bool = True
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)

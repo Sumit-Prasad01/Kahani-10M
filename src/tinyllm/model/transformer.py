@@ -3,6 +3,7 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint as grad_checkpoint
 
 from tinyllm.config import ModelConfig
 
@@ -20,6 +21,7 @@ class TinyLLM(nn.Module):
         super().__init__()
         self.config = cfg
         self.block_size = cfg.context_len
+        self.gradient_checkpointing = False
         self.tok_emb = nn.Embedding(cfg.vocab_size, cfg.d_model)
         if cfg.pos == "learned":
             self.pos_enc: nn.Module | None = LearnedPositionalEncoding(cfg.context_len, cfg.d_model)
@@ -62,10 +64,21 @@ class TinyLLM(nn.Module):
 
         new_caches: list[KVCache] = []
         aux_total: torch.Tensor | None = None
+        use_ckpt = self.gradient_checkpointing and self.training and kv_cache_list is None
         for i, blk in enumerate(self.blocks):
             cache = None if kv_cache_list is None else kv_cache_list[i]
-            x, new_cache, aux = blk(x, kv_cache=cache, start_pos=start_pos)
-            new_caches.append(new_cache)
+            if use_ckpt:
+                def _run_block(inp: torch.Tensor, _blk: TransformerBlock = blk) -> torch.Tensor:
+                    out, _, _ = _blk(inp, kv_cache=None, start_pos=start_pos)
+                    return out
+
+                x = grad_checkpoint(_run_block, x, use_reentrant=False)
+                new_cache = None
+                aux = None
+            else:
+                x, new_cache, aux = blk(x, kv_cache=cache, start_pos=start_pos)
+            if new_cache is not None:
+                new_caches.append(new_cache)
             if aux is not None:
                 aux_total = aux if aux_total is None else aux_total + aux
 

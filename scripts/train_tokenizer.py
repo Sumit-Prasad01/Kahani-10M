@@ -5,6 +5,9 @@ from pathlib import Path
 
 from tinyllm.config import load_data_config, load_tokenizer_config
 from tinyllm.tokenizer import BPETokenizer, measure_bytes_per_token
+from tinyllm.tracking import close_run_logging, configure_run_logging, get_logger
+
+_logger = get_logger("scripts.train_tokenizer")
 
 
 def main() -> None:
@@ -13,7 +16,9 @@ def main() -> None:
     parser.add_argument("--data-config", type=str, default="configs/data.yaml")
     args = parser.parse_args()
 
-    tok_cfg = load_tokenizer_config(args.config)
+    configure_run_logging("train_tokenizer")
+    try:
+        tok_cfg = load_tokenizer_config(args.config)
     data_cfg = load_data_config(args.data_config)
 
     train_path = Path(tok_cfg.train_text_path)
@@ -49,11 +54,16 @@ def main() -> None:
         },
     )
 
-    print(f"Saved tokenizer to: {tok_cfg.output_dir}")
-    print(f"vocab_size: {tokenizer.vocab_size}")
-    print(f"special_token_ids: { {sp: tokenizer.special_id(sp) for sp in tokenizer.special_tokens} }")
-    print(f"val_bytes_per_token: {bpt:.4f}")
-    print(f"sha256: {sha}")
+        _logger.info("Saved tokenizer to: %s", tok_cfg.output_dir)
+        _logger.info("vocab_size: %d", tokenizer.vocab_size)
+        _logger.info(
+            "special_token_ids: %s",
+            {sp: tokenizer.special_id(sp) for sp in tokenizer.special_tokens},
+        )
+        _logger.info("val_bytes_per_token: %.4f", bpt)
+        _logger.info("sha256: %s", sha)
+    finally:
+        close_run_logging()
 
 
 if __name__ == "__main__":

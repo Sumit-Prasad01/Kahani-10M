@@ -15,6 +15,9 @@ from tinyllm.data.prepare_tinystories import (
     write_stories_file,
 )
 from tinyllm.tokenizer import file_sha256
+from tinyllm.tracking import close_run_logging, configure_run_logging, get_logger
+
+_logger = get_logger("scripts.prepare_data")
 
 
 def main() -> None:
@@ -24,7 +27,9 @@ def main() -> None:
     parser.add_argument("--config", type=str, default="configs/data.yaml")
     args = parser.parse_args()
 
-    cfg = load_data_config(args.config)
+    configure_run_logging("prepare_data")
+    try:
+        cfg = load_data_config(args.config)
     raw_dir = Path(cfg.raw_dir)
     interim_dir = Path(cfg.interim_dir)
 
@@ -119,14 +124,19 @@ def main() -> None:
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    print(
-        f"Prepared splits: "
-        f"train={len(train_stories)} stories ({train_bytes:,} B), "
-        f"val={len(val_stories)} stories ({val_bytes:,} B), "
-        f"test={len(test_stories)} stories ({test_bytes:,} B)"
-    )
-    print(f"Overlap dropped from valid: {valid_stats['dropped_overlap']}")
-    print(f"Manifest written to: {manifest_path}")
+        _logger.info(
+            "Prepared splits: train=%d stories (%s B), val=%d stories (%s B), test=%d stories (%s B)",
+            len(train_stories),
+            f"{train_bytes:,}",
+            len(val_stories),
+            f"{val_bytes:,}",
+            len(test_stories),
+            f"{test_bytes:,}",
+        )
+        _logger.info("Overlap dropped from valid: %d", valid_stats["dropped_overlap"])
+        _logger.info("Manifest written to: %s", manifest_path)
+    finally:
+        close_run_logging()
 
 
 if __name__ == "__main__":

@@ -8,7 +8,10 @@ from typing import Any
 import mlflow
 import torch
 
+from .logger import get_logger
+
 _BAD_KEY_CHARS = re.compile(r"[^A-Za-z0-9_\-. /]+")
+_logger = get_logger("tracking.mlflow")
 
 VALID_EXPERIMENTS: tuple[str, ...] = (
     "tokenizer",
@@ -128,6 +131,13 @@ class MLflowTracker:
                 self.end(status="FAILED")
                 raise
 
+        _logger.info(
+            "MLflow run %s (experiment=%s, resume=%s, uri=%s)",
+            self.run_id,
+            self.experiment,
+            resume_run_id is not None,
+            self.tracking_uri,
+        )
         return self.run_id
 
     def log_params(self, params: dict[str, Any]) -> None:
@@ -148,6 +158,7 @@ class MLflowTracker:
 
     def end(self, status: str = "FINISHED") -> None:
         if self._active_run is not None:
+            _logger.info("MLflow run %s ended with status=%s", self.run_id, status)
             mlflow.end_run(status=status)
             self._active_run = None
 

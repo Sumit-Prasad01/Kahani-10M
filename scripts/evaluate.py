@@ -37,6 +37,7 @@ def main() -> None:
     parser.add_argument("--split", choices=("val", "test"), default="val")
     parser.add_argument("--tokenizer-type", choices=("bpe", "byte"), default="bpe")
     parser.add_argument("--tokenizer-dir", type=str, default="artifacts/tokenizer")
+    parser.add_argument("--train-text-path", type=str, default=None)
     parser.add_argument("--out-report", type=str, default=None)
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
@@ -79,8 +80,9 @@ def main() -> None:
             use_bf16=bool(eval_cfg["use_bf16"]),
         )
 
+        train_text_path = args.train_text_path or eval_cfg["train_text_path"]
         train_stories = read_stories_file(
-            eval_cfg["train_text_path"], separator=eval_cfg["story_separator"]
+            train_text_path, separator=eval_cfg["story_separator"]
         )
         copy_n = int(eval_cfg["copy_ngram_n"])
         train_ngrams = build_word_ngram_set(

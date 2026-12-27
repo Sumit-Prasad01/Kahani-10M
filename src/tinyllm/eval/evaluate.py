@@ -52,7 +52,7 @@ def evaluate_lm_loss(
             xb = xb.to(device, non_blocking=True)
             yb = yb.to(device, non_blocking=True)
             with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=amp_enabled):
-                _, loss, _, _ = model(xb, targets=yb)
+                _, loss, _, _ = model(xb, targets=yb, include_aux_loss=False)
             assert loss is not None
             n_tok = int(yb.numel())
             total_loss += float(loss.item()) * n_tok

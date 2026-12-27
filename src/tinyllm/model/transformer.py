@@ -64,6 +64,7 @@ class TinyLLM(nn.Module):
 
         new_caches: list[KVCache] = []
         aux_total: torch.Tensor | None = None
+        aux_count = 0
         use_ckpt = self.gradient_checkpointing and self.training and kv_cache_list is None
         for i, blk in enumerate(self.blocks):
             cache = None if kv_cache_list is None else kv_cache_list[i]
@@ -81,8 +82,10 @@ class TinyLLM(nn.Module):
                 new_caches.append(new_cache)
             if aux is not None:
                 aux_total = aux if aux_total is None else aux_total + aux
+                aux_count += 1
 
-        return self.ln_f(x), new_caches, aux_total
+        aux_mean = aux_total / aux_count if aux_total is not None and aux_count > 0 else None
+        return self.ln_f(x), new_caches, aux_mean
 
     def forward(
         self,
@@ -91,6 +94,7 @@ class TinyLLM(nn.Module):
         kv_cache_list: list[KVCache | None] | None = None,
         start_pos: int = 0,
         ignore_index: int = -100,
+        include_aux_loss: bool = True,
     ) -> tuple[torch.Tensor, torch.Tensor | None, list[KVCache], torch.Tensor | None]:
         hidden, new_caches, aux_loss = self.forward_hidden(
             idx, kv_cache_list=kv_cache_list, start_pos=start_pos
@@ -103,7 +107,7 @@ class TinyLLM(nn.Module):
                 targets.reshape(-1),
                 ignore_index=ignore_index,
             )
-            if aux_loss is not None:
+            if include_aux_loss and aux_loss is not None:
                 loss = loss + self.config.moe_aux_coef * aux_loss
         return logits, loss, new_caches, aux_loss
 
@@ -126,6 +130,5 @@ class TinyLLM(nn.Module):
             ffn = blk.ffn
             moe_layer = ffn if isinstance(ffn, MoE) else ffn.moe if isinstance(ffn, HybridFFN) else None
             if moe_layer is not None:
-                per_expert = sum(p.numel() for p in moe_layer.experts[0].parameters())
-                inactive += (moe_layer.n_experts - moe_layer.top_k) * per_expert
+                inactive += moe_layer.inactive_parameters()
         return total - inactive

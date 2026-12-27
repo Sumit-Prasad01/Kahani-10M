@@ -30,6 +30,10 @@ class ModelConfig:
     moe_n_experts: int = 4
     moe_top_k: int = 1
     moe_aux_coef: float = 0.01
+    moe_z_loss_coef: float = 0.001
+    moe_router_jitter: float = 0.0
+    moe_capacity_factor: float | None = 1.25
+    moe_balance_bias_rate: float = 0.0
     hybrid_alpha: float = 0.5
 
     def __post_init__(self) -> None:

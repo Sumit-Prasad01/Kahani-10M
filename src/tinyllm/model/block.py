@@ -43,6 +43,10 @@ class TransformerBlock(nn.Module):
                 swiglu=True,
                 dropout=cfg.dropout,
                 bias=cfg.bias,
+                router_jitter=cfg.moe_router_jitter,
+                z_loss_coef=cfg.moe_z_loss_coef,
+                capacity_factor=cfg.moe_capacity_factor,
+                balance_bias_rate=cfg.moe_balance_bias_rate,
             )
             self._is_moe = True
         elif cfg.mlp == "hybrid":
@@ -55,6 +59,10 @@ class TransformerBlock(nn.Module):
                 swiglu=True,
                 dropout=cfg.dropout,
                 bias=cfg.bias,
+                router_jitter=cfg.moe_router_jitter,
+                z_loss_coef=cfg.moe_z_loss_coef,
+                capacity_factor=cfg.moe_capacity_factor,
+                balance_bias_rate=cfg.moe_balance_bias_rate,
             )
             self._is_moe = True
         else:

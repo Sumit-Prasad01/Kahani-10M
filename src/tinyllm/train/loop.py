@@ -87,7 +87,7 @@ def _evaluate_val(
                 dtype=amp_dtype if amp_dtype is not None else torch.float32,
                 enabled=(amp_dtype is not None and device.type == "cuda"),
             ):
-                _, loss, _, _ = model(xb, targets=yb)
+                _, loss, _, _ = model(xb, targets=yb, include_aux_loss=False)
             assert loss is not None
             n_tok = int(yb.numel())
             total_loss += float(loss.item()) * n_tok
@@ -104,22 +104,37 @@ def _evaluate_val(
     }
 
 
-def _collect_moe_stats(model: TinyLLM) -> dict[str, float]:
-    mins: list[float] = []
-    maxs: list[float] = []
+def _collect_moe_loads_per_layer(model: TinyLLM) -> list[list[float]]:
+    loads: list[list[float]] = []
     for blk in model.blocks:
         ffn = blk.ffn
         moe_layer = ffn if isinstance(ffn, MoE) else ffn.moe if isinstance(ffn, HybridFFN) else None
         if moe_layer is not None and moe_layer.last_load is not None:
-            load = moe_layer.last_load
-            mins.append(float(load.min().item()))
-            maxs.append(float(load.max().item()))
-    if not mins:
+            loads.append([float(v) for v in moe_layer.last_load.tolist()])
+    return loads
+
+
+def _collect_moe_stats(model: TinyLLM) -> dict[str, float]:
+    per_layer = _collect_moe_loads_per_layer(model)
+    if not per_layer:
         return {}
-    return {
-        "moe_load_min": min(mins),
-        "moe_load_max": max(maxs),
+    flat = [v for row in per_layer for v in row]
+    num_experts = len(per_layer[0])
+    stats: dict[str, float] = {
+        "moe_load_min": min(flat),
+        "moe_load_max": max(flat),
     }
+    for e in range(num_experts):
+        stats[f"moe_exp{e}_load_mean"] = sum(row[e] for row in per_layer) / len(per_layer)
+    drops: list[float] = []
+    for blk in model.blocks:
+        ffn = blk.ffn
+        moe_layer = ffn if isinstance(ffn, MoE) else ffn.moe if isinstance(ffn, HybridFFN) else None
+        if moe_layer is not None and moe_layer.last_drop_frac is not None:
+            drops.append(float(moe_layer.last_drop_frac.item()))
+    if drops:
+        stats["moe_drop_frac"] = sum(drops) / len(drops)
+    return stats
 
 
 def _make_epoch_loader(
@@ -580,6 +595,14 @@ def run_pretrain(
 
         if config_path is not None and Path(config_path).exists():
             tracker.log_artifact(config_path)
+        moe_loads = _collect_moe_loads_per_layer(model)
+        if moe_loads:
+            usage_path = out_dir / "moe_expert_usage.json"
+            usage_path.write_text(
+                json.dumps({"step": step, "per_layer_load": moe_loads}, indent=2),
+                encoding="utf-8",
+            )
+            tracker.log_artifact(usage_path)
         if cfg.log_best_checkpoint and best_ckpt_path.exists() and not overfit_one_batch:
             tracker.log_artifact(best_ckpt_path)
         if log_path.exists():

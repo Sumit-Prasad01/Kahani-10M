@@ -1,0 +1,12 @@
+repo_id: roneneldan/TinyStories
+train_filename: TinyStoriesV2-GPT4-train.txt
+raw_dir: data/raw_200m
+interim_dir: data/interim_200m
+processed_dir: data/processed_200m
+manifest_path: data/manifest_200m.json
+base_manifest_path: data/manifest.json
+tokenizer_dir: artifacts/tokenizer
+train_max_bytes: 200000000
+download_margin_bytes: 35000000
+story_separator: "<|endoftext|>"
+unicode_norm: NFC

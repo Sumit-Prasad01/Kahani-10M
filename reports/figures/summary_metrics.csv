@@ -1,0 +1,97 @@
+section,model,metric,value
+pretrain,pretrain_byte,Test Loss,0.8597
+pretrain,pretrain_byte,PPL,2.36
+pretrain,pretrain_byte,BPB,1.2403
+pretrain,pretrain_byte,Tok/s,"186,421"
+pretrain,pretrain_byte,distinct,0.211
+pretrain,pretrain_byte,ending,0.000
+pretrain,pretrain_byte,copy-8,0.111
+pretrain,pretrain_byte,copy-15,0.000
+pretrain,pretrain_byte,max LCS (w),12
+pretrain,pretrain_bpe_50m,Test Loss,1.6310
+pretrain,pretrain_bpe_50m,PPL,5.11
+pretrain,pretrain_bpe_50m,BPB,0.5839
+pretrain,pretrain_bpe_50m,Tok/s,"156,662"
+pretrain,pretrain_bpe_50m,distinct,0.571
+pretrain,pretrain_bpe_50m,ending,0.500
+pretrain,pretrain_bpe_50m,copy-8,0.833
+pretrain,pretrain_bpe_50m,copy-15,0.056
+pretrain,pretrain_bpe_50m,max LCS (w),18
+pretrain,pretrain_bpe_200m,Test Loss,1.4415
+pretrain,pretrain_bpe_200m,PPL,4.23
+pretrain,pretrain_bpe_200m,BPB,0.5161
+pretrain,pretrain_bpe_200m,Tok/s,"171,547"
+pretrain,pretrain_bpe_200m,distinct,0.585
+pretrain,pretrain_bpe_200m,ending,0.667
+pretrain,pretrain_bpe_200m,copy-8,0.889
+pretrain,pretrain_bpe_200m,copy-15,0.167
+pretrain,pretrain_bpe_200m,max LCS (w),19
+pretrain,pretrain_moe_200m,Test Loss,1.3838
+pretrain,pretrain_moe_200m,PPL,3.99
+pretrain,pretrain_moe_200m,BPB,0.4954
+pretrain,pretrain_moe_200m,Tok/s,"79,078"
+pretrain,pretrain_moe_200m,distinct,0.578
+pretrain,pretrain_moe_200m,ending,0.611
+pretrain,pretrain_moe_200m,copy-8,0.889
+pretrain,pretrain_moe_200m,copy-15,0.111
+pretrain,pretrain_moe_200m,max LCS (w),16
+reward_model,reward_bt,Pair Acc,0.9630
+reward_model,reward_bt,Cross-Prompt,0.8478
+reward_model,reward_bt,Repetitive,1.0000
+reward_model,reward_bt,Shuffled,0.9980
+reward_model,reward_bt,Truncated,0.9981
+reward_model,reward_bt,Margin,8.5873
+reward_model,reward_bt,Length Corr,+0.1079
+reward_model,reward_bt,EOS Diff,0.000000
+reward_model,reward_margin,Pair Acc,0.9955
+reward_model,reward_margin,Cross-Prompt,0.9831
+reward_model,reward_margin,Repetitive,1.0000
+reward_model,reward_margin,Shuffled,0.9980
+reward_model,reward_margin,Truncated,1.0000
+reward_model,reward_margin,Margin,5.3629
+reward_model,reward_margin,Length Corr,-0.0132
+reward_model,reward_margin,EOS Diff,0.000000
+alignment,base_moe_200m,Rule (mean±std),0.4419±0.007
+alignment,base_moe_200m,Words (mean±std),0.0556**±0.006
+alignment,base_moe_200m,RM Score,+0.07
+alignment,base_moe_200m,KL→SFT (med),0.4475 (0.0350)
+alignment,base_moe_200m,Avg Len,105.4
+alignment,base_moe_200m,rep3,0.046
+alignment,base_moe_200m,distinct,0.619
+alignment,base_moe_200m,ending,0.667
+alignment,base_moe_200m,PPL (drift),4.71 (+0.57)
+alignment,base_moe_200m,copy-15,0.010
+alignment,base_moe_200m,max LCS (w),15
+alignment,sft_curriculum,Rule (mean±std),0.6550±0.040
+alignment,sft_curriculum,Words (mean±std),0.5208**±0.045
+alignment,sft_curriculum,RM Score,+0.54
+alignment,sft_curriculum,KL→SFT (med),0.0000 (0.0000)
+alignment,sft_curriculum,Avg Len,153.8
+alignment,sft_curriculum,rep3,0.033
+alignment,sft_curriculum,distinct,0.512
+alignment,sft_curriculum,ending,0.406
+alignment,sft_curriculum,PPL (drift),4.14 (+0.00)
+alignment,sft_curriculum,copy-15,0.635
+alignment,sft_curriculum,max LCS (w),24
+alignment,ppo_best,Rule (mean±std),0.6734±0.028
+alignment,ppo_best,Words (mean±std),0.4097**±0.039
+alignment,ppo_best,RM Score,+2.75
+alignment,ppo_best,KL→SFT (med),0.2833 (0.0291)
+alignment,ppo_best,Avg Len,50.5
+alignment,ppo_best,rep3,0.045
+alignment,ppo_best,distinct,0.620
+alignment,ppo_best,ending,0.990
+alignment,ppo_best,PPL (drift),4.85 (+0.71)
+alignment,ppo_best,copy-15,0.052
+alignment,ppo_best,max LCS (w),18
+alignment,grpo_last,Rule (mean±std),0.7815±0.020
+alignment,grpo_last,Words (mean±std),0.6042**±0.036
+alignment,grpo_last,RM Score,+2.84
+alignment,grpo_last,KL→SFT (med),0.1099 (0.0065)
+alignment,grpo_last,Avg Len,99.1
+alignment,grpo_last,rep3,0.025
+alignment,grpo_last,distinct,0.584
+alignment,grpo_last,ending,0.948
+alignment,grpo_last,PPL (drift),4.48 (+0.34)
+alignment,grpo_last,copy-15,0.490
+alignment,grpo_last,max LCS (w),22

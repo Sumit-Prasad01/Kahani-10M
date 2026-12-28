@@ -156,6 +156,5 @@ mlruns/
 *.pt
 *.pth
 *.bin
-reports/*.png
 docs/*
 llm_from_scratch/*

@@ -1,0 +1,14 @@
+repo_id: roneneldan/TinyStoriesInstruct
+train_filename: TinyStories-Instruct-train.txt
+valid_filename: TinyStories-Instruct-valid.txt
+raw_dir: data/sft/raw
+out_dir: data/sft
+manifest_path: data/sft/manifest.json
+pretrain_manifest_path: data/manifest_200m.json
+train_prefix_bytes: 40000000
+train_max_examples: 12000
+val_max_examples: 1000
+test_max_examples: 1000
+story_separator: "<|endoftext|>"
+unicode_norm: NFC
+seed: 42

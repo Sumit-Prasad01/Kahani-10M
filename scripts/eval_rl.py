@@ -33,7 +33,7 @@ def _load_lm(ckpt_path: str, tokenizer: BPETokenizer, device: torch.device) -> t
     if ckpt.get("tokenizer_sha256") != tokenizer.sha256:
         raise ValueError(f"Tokenizer sha256 mismatch for {ckpt_path}")
     cfg = ModelConfig(**ckpt["config"])
-    model = TinyLLM(cfg).to(device)
+    model = TinyLLM(cfg).to(device).eval()
     model.load_state_dict(ckpt["model"], strict=True)
     return model, ckpt
 
@@ -159,7 +159,9 @@ def main() -> None:
     parser.add_argument("--stage", type=str, default="ppo")
     parser.add_argument("--sft-ckpt", type=str, default="runs/sft_curriculum/best.pt")
     parser.add_argument("--ppo-ckpt", type=str, default=None)
+    parser.add_argument("--ppo-label", type=str, default="ppo")
     parser.add_argument("--grpo-ckpt", type=str, default=None)
+    parser.add_argument("--grpo-label", type=str, default="grpo")
     parser.add_argument("--rm-ckpt", type=str, default="runs/reward_margin/best.pt")
     parser.add_argument("--val-jsonl", type=str, default="data/sft/val.jsonl")
     parser.add_argument("--eval-config", type=str, default="configs/eval.yaml")
@@ -191,9 +193,9 @@ def main() -> None:
 
         targets: list[tuple[str, str]] = [("sft", args.sft_ckpt)]
         if args.ppo_ckpt and Path(args.ppo_ckpt).exists():
-            targets.append(("ppo", args.ppo_ckpt))
+            targets.append((args.ppo_label, args.ppo_ckpt))
         if args.grpo_ckpt and Path(args.grpo_ckpt).exists():
-            targets.append(("grpo", args.grpo_ckpt))
+            targets.append((args.grpo_label, args.grpo_ckpt))
 
         results: dict[str, dict[str, float]] = {}
         samples_map: dict[str, list[dict]] = {}

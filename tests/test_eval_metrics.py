@@ -10,6 +10,7 @@ from tinyllm.eval import (
     copy_from_train_rate,
     distinct_token_ratio,
     is_proper_ending,
+    longest_copied_span_words,
     perplexity,
     repeated_ngram_rate,
     required_word_inclusion,
@@ -43,6 +44,9 @@ def test_copy_from_train_and_required_words() -> None:
         "A completely fresh story about a happy squirrel.",
     ]
     assert copy_from_train_rate(samples, ngrams, n=6) == pytest.approx(0.5)
+    max_len, snippet = longest_copied_span_words(samples, train, seed_n=6)
+    assert max_len == 8
+    assert snippet == "once upon a time a tiny blue cat"
     assert required_word_inclusion("The dog chased a red ball.", ["dog", "ball", "cat"]) == pytest.approx(
         2.0 / 3.0
     )

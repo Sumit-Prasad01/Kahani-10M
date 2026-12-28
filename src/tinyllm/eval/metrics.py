@@ -77,6 +77,58 @@ def copy_from_train_rate(
     return copied / len(generated_texts)
 
 
+def longest_copied_span_words(
+    generated_texts: Sequence[str],
+    train_texts: Sequence[str],
+    seed_n: int = 8,
+    max_train_texts: int | None = None,
+) -> tuple[int, str]:
+    """Return `(max_contiguous_word_match, snippet)` across generated vs train texts.
+
+    Uses an inverted index over `seed_n`-grams so clichés (< 15 words) are cleanly
+    distinguished from genuine verbatim memorization.
+    """
+    if not generated_texts or not train_texts or seed_n <= 0:
+        return 0, ""
+    limit = len(train_texts) if max_train_texts is None else min(len(train_texts), max_train_texts)
+    train_docs = [_words(t) for t in train_texts[:limit]]
+    index: dict[tuple[str, ...], list[tuple[int, int]]] = {}
+    for doc_id, ws in enumerate(train_docs):
+        if len(ws) < seed_n:
+            continue
+        for pos in range(len(ws) - seed_n + 1):
+            key = tuple(ws[pos : pos + seed_n])
+            hits = index.get(key)
+            if hits is None:
+                index[key] = [(doc_id, pos)]
+            elif len(hits) < 8:
+                hits.append((doc_id, pos))
+
+    best_len = 0
+    best_span: list[str] = []
+    for text in generated_texts:
+        g_ws = _words(text)
+        if len(g_ws) < seed_n:
+            continue
+        for g_pos in range(len(g_ws) - seed_n + 1):
+            hits = index.get(tuple(g_ws[g_pos : g_pos + seed_n]))
+            if not hits:
+                continue
+            for doc_id, t_pos in hits:
+                t_ws = train_docs[doc_id]
+                k = seed_n
+                while (
+                    g_pos + k < len(g_ws)
+                    and t_pos + k < len(t_ws)
+                    and g_ws[g_pos + k] == t_ws[t_pos + k]
+                ):
+                    k += 1
+                if k > best_len:
+                    best_len = k
+                    best_span = g_ws[g_pos : g_pos + k]
+    return best_len, " ".join(best_span)
+
+
 def required_word_inclusion(text: str, required_words: Sequence[str]) -> float:
     if not required_words:
         return 1.0

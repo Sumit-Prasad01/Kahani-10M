@@ -215,7 +215,7 @@ Kahani-10M/
 │   ├── eval/               # Pure-CE LM eval, generation eval, BPB, 8/15-gram + LCS copy
 │   ├── infer/              # KV-cached sampling (temperature, top-k, top-p, EOS)
 │   └── tracking/           # Single MLflow wrapper + UTF-8 run file logger
-├── scripts/                # Entry points: prepare/train/eval/compare/final_report/visuals/export_hf
+├── scripts/                # Entry points: prepare/train/eval/infer/compare/final_report/visuals/export_hf
 ├── tests/                  # 50 passing unit, parity, masking, resume, MoE & RL tests
 ├── reports/                # Markdown reports + 13 PNG charts, CSV, HTML cards, LaTeX tables
 ├── Evaluation_Report.md    # Research-grade empirical report
